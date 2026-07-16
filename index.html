@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  FOR DIVITA — an interactive digital birthday gift
+  ------------------------------------------------------------
+  This file is the structure (HTML) only. All visual styling
+  lives in style.css, and all behaviour/interaction lives in
+  script.js. Nothing here needs to be edited to customise the
+  site — see README.txt for the few things you might want to
+  change (photos, songs, passcode).
+  ============================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>For Divita</title>
+  <meta name="description" content="A private, interactive birthday gift for Divita." />
+  <meta name="color-scheme" content="light" />
+
+  <!-- A tiny cake favicon so the browser tab feels finished -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Cormorant Garamond (headings) + Poppins (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       LOADER — shown while images, fonts and audio are preloading.
+       Hidden by script.js once everything is ready.
+     ============================================================ -->
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader__mark" aria-hidden="true">
+      <span class="loader__ring"></span>
+      <span class="loader__heart">&#10084;</span>
+    </div>
+    <p class="loader__text">Wrapping your gift&hellip;</p>
+  </div>
+
+  <!-- ============================================================
+       AMBIENT BACKGROUND — persists behind every screen.
+       Petals + particles are generated continuously by script.js.
+       Confetti pieces are only injected during Screen 5.
+     ============================================================ -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div id="petals-container" class="petals-container"></div>
+    <div id="particles-container" class="particles-container"></div>
+    <div id="confetti-container" class="confetti-container"></div>
+  </div>
+
+  <!-- White flash used at the moment the passcode is unlocked -->
+  <div id="flash-overlay" class="flash-overlay" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       MAIN EXPERIENCE — one <section> per screen. script.js shows
+       exactly one at a time by toggling the "active" class.
+     ============================================================ -->
+  <main id="app" class="app">
+
+    <!-- SCREEN 1 — Envelope ................................... -->
+    <section id="screen-1" class="screen active" data-screen="1" aria-label="A gift for Divita">
+      <p class="envelope-label">For Divita</p>
+
+      <div class="envelope" id="envelope">
+        <div class="envelope__shadow" aria-hidden="true"></div>
+        <div class="envelope__letter" id="envelopeLetter">
+          <p>A little something,<br />just for you.</p>
+        </div>
+        <div class="envelope__body" aria-hidden="true"></div>
+        <div class="envelope__flap" id="envelopeFlap" aria-hidden="true"></div>
+        <div class="envelope__seal" id="envelopeSeal" aria-hidden="true">
+          <span class="envelope__seal-letter">D</span>
+        </div>
+      </div>
+
+      <button type="button" class="tap-hint tap-hint--button" id="openEnvelopeBtn">Tap to Open</button>
+    </section>
+
+    <!-- SCREEN 2 — Passcode .................................... -->
+    <section id="screen-2" class="screen" data-screen="2" aria-label="Enter passcode">
+      <h2 class="passcode-title">Enter Passcode</h2>
+
+      <div class="passcode-circles" id="passcodeCircles">
+        <span class="circle" data-slot="0"></span>
+        <span class="circle" data-slot="1"></span>
+        <span class="circle" data-slot="2"></span>
+        <span class="circle" data-slot="3"></span>
+        <span class="circle" data-slot="4"></span>
+        <span class="circle" data-slot="5"></span>
+      </div>
+
+      <p class="passcode-error" id="passcodeError" aria-live="polite">Incorrect Passcode</p>
+
+      <div class="lock-icon" id="lockIcon" aria-hidden="true">
+        <span class="lock-icon__shackle"></span>
+        <span class="lock-icon__body"></span>
+      </div>
+
+      <div class="keypad" id="keypad" role="group" aria-label="Passcode keypad">
+        <button type="button" class="key" data-digit="1">1</button>
+        <button type="button" class="key" data-digit="2">2</button>
+        <button type="button" class="key" data-digit="3">3</button>
+        <button type="button" class="key" data-digit="4">4</button>
+        <button type="button" class="key" data-digit="5">5</button>
+        <button type="button" class="key" data-digit="6">6</button>
+        <button type="button" class="key" data-digit="7">7</button>
+        <button type="button" class="key" data-digit="8">8</button>
+        <button type="button" class="key" data-digit="9">9</button>
+        <span class="key key--empty" aria-hidden="true"></span>
+        <button type="button" class="key" data-digit="0">0</button>
+        <button type="button" class="key key--delete" id="keyDelete" aria-label="Delete last digit">&#10229;</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3 — "You Got It!" ................................ -->
+    <section id="screen-3" class="screen" data-screen="3" aria-label="You got it">
+      <div class="sparkle-field" aria-hidden="true">
+        <span class="sparkle s1"></span><span class="sparkle s2"></span><span class="sparkle s3"></span>
+        <span class="sparkle s4"></span><span class="sparkle s5"></span><span class="sparkle s6"></span>
+        <span class="sparkle s7"></span><span class="sparkle s8"></span>
+      </div>
+      <h1 class="headline" id="gotItText"></h1>
+      <p class="tap-hint" id="gotItHint">Tap anywhere to continue</p>
+    </section>
+
+    <!-- SCREEN 4 — Greeting ..................................... -->
+    <section id="screen-4" class="screen" data-screen="4" aria-label="Greeting">
+      <p class="hi-text" id="hiText">Hi</p>
+      <h1 class="name-text">
+        <span id="nameLetters"></span><span class="name-text__heart" aria-hidden="true">&#10084;&#65039;</span>
+      </h1>
+      <p class="tap-hint" id="greetingHint">Tap anywhere to continue</p>
+    </section>
+
+    <!-- SCREEN 5 — Birthday Page ................................ -->
+    <section id="screen-5" class="screen" data-screen="5" aria-label="Happy birthday">
+      <h1 class="headline headline--birthday">Happiest Birthday!!</h1>
+      <div class="polaroid-row">
+        <figure class="polaroid polaroid--left">
+          <img src="assets/left.jpg" alt="A cherished photo" loading="lazy" />
+        </figure>
+        <figure class="polaroid polaroid--right">
+          <img src="assets/right.jpg" alt="Another cherished photo" loading="lazy" />
+        </figure>
+      </div>
+      <p class="tap-hint">Tap anywhere to continue</p>
+    </section>
+
+    <!-- SCREEN 6 — Birthday Wish ................................ -->
+    <section id="screen-6" class="screen" data-screen="6" aria-label="Birthday wish">
+      <div class="wish-lines" id="wishLines">
+        <p class="wish-line">Wishing You</p>
+        <p class="wish-line">A Very Happy</p>
+        <p class="wish-line">Twentieth Birthday</p>
+        <p class="wish-line">Divi &#128172;&#127863;&#127808;</p>
+      </div>
+      <p class="wish-subline" id="wishSubline">Hope Your Year Is As Awesome As You Are &#9854;&#65039;</p>
+      <p class="tap-hint" id="wishHint">Tap anywhere to continue</p>
+    </section>
+
+    <!-- SCREEN 7 — Wait a minute ................................ -->
+    <section id="screen-7" class="screen" data-screen="7" aria-label="Wait a minute">
+      <h2 class="wait-text" id="waitText">Wait a Minute&hellip;</h2>
+      <h2 class="wait-reveal" id="waitReveal">Here&rsquo;s a fun fact.</h2>
+      <p class="tap-hint" id="waitHint">Tap anywhere to continue</p>
+    </section>
+
+    <!-- SCREEN 8 — Fun Fact (revealed one paragraph per tap) .... -->
+    <section id="screen-8" class="screen" data-screen="8" aria-label="A fun fact">
+      <div class="funfact-content" id="funfactContent">
+        <p class="funfact-para">The total number of people who have ever been born is about 100 billion. The total number of people could possibly be born is astronomically large.</p>
+        <p class="funfact-para">Which means, practically no one who will ever be born will be like you. You are, and you will always be, only and only you.</p>
+        <p class="funfact-para">And that&rsquo;s not even the most important fact.</p>
+        <p class="funfact-para">It&rsquo;s that we&rsquo;re the lucky ones. We get to be here.</p>
+        <p class="funfact-para">So no matter what your lot is in life &mdash; if you&rsquo;re sad, hurt, have a broken heart, or life just feels tough &mdash; at the end of the day, you&rsquo;re alive. You&rsquo;re here.</p>
+        <p class="funfact-para">So take every occasion you can to live.</p>
+        <p class="funfact-para">To smell the flowers.</p>
+        <p class="funfact-para">To see the sunsets.</p>
+        <p class="funfact-para">The sunrise.</p>
+        <p class="funfact-para">The endless sky above you.</p>
+        <p class="funfact-para">Celebrate life.</p>
+        <p class="funfact-para">Because you won the lottery.</p>
+        <p class="funfact-para">Most people will never even know there was a lottery.</p>
+      </div>
+      <p class="tap-hint" id="funfactHint">Tap to reveal</p>
+    </section>
+
+    <!-- SCREEN 9 — Pro Tip ...................................... -->
+    <section id="screen-9" class="screen" data-screen="9" aria-label="A pro tip">
+      <div class="protip-card glass">
+        <h2 class="protip-heading">Pro Tip</h2>
+        <p class="protip-line">If you&rsquo;re ever sad, angry or feel like crying&hellip;</p>
+        <p class="protip-line">Just close your eyes and think of your favourite person or your favourite song, maybe a place or a memory&hellip;</p>
+        <p class="protip-line">Someone you could never hate or something that&rsquo;ll never hurt you and just smile.</p>
+        <p class="protip-line">It won&rsquo;t solve the problems but it&rsquo;ll make it easier to live through them.</p>
+        <p class="protip-line protip-note">(Also, you won&rsquo;t look pretty if you&rsquo;re sad or crying, so just smile &#128517;)</p>
+      </div>
+      <p class="tap-hint">Tap anywhere to continue</p>
+    </section>
+
+    <!-- SCREEN 10 — Final Page .................................. -->
+    <section id="screen-10" class="screen" data-screen="10" aria-label="Happy birthday Divita, from Naman">
+      <h1 class="final-headline" id="finalHeadline">Happy Birthday</h1>
+      <h1 class="final-name" id="finalName">
+        <span id="finalNameTap" class="final-name__tap">Divita</span> <span aria-hidden="true">&#10084;&#65039;</span>
+      </h1>
+      <p class="final-from" id="finalFrom">From Naman</p>
+    </section>
+
+  </main>
+
+  <!-- Easter egg popup — tap "Divita" 5 times on the final screen -->
+  <div class="easter-egg" id="easterEgg" aria-hidden="true">
+    <div class="easter-egg__card glass">
+      <p class="easter-egg__mark">:)</p>
+      <p class="easter-egg__text">You found the secret.<br />Thanks for staying till the end.</p>
+    </div>
+  </div>
+
+  <!-- Small hint shown only if a browser blocks autoplay -->
+  <p class="audio-hint" id="audioHint" aria-live="polite">Tap anywhere to continue the music.</p>
+
+  <!-- ============================================================
+       AUDIO — three tracks, only one ever plays at a time.
+       See script.js for the crossfade / autoplay-retry logic.
+     ============================================================ -->
+  <audio id="audio1" src="assets/audio1.mp3" preload="auto"></audio>
+  <audio id="audio2" src="assets/audio2.mp3" preload="auto"></audio>
+  <audio id="audio3" src="assets/audio3.mp3" preload="auto"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
